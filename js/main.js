@@ -1,6 +1,8 @@
 // Entry point: wires the page together and handles the player and admin flows.
 
-import { DEFAULT_LEVEL, SCENE, STORAGE_KEYS, TARGET } from './config.js';
+import {
+  DEFAULT_LEVEL, MAX_HINTS, PENALTY_SECONDS, SCENE, STORAGE_KEYS, TARGET,
+} from './config.js';
 import { renderScene } from './draw/sceneRenderer.js';
 import { Game } from './game/Game.js';
 import { isShortCodeSeed, parseGameCode, randomSeed, toShortCode } from './game/gameCode.js';
@@ -26,6 +28,7 @@ const ui = {
   overlayCanvas: byId('overlayCanvas'),
   timeValue: byId('timeValue'),
   missValue: byId('missValue'),
+  hintButton: byId('hintButton'),
   levelSelect: byId('levelSelect'),
   solutionButton: byId('solutionButton'),
   gameCodeValue: byId('gameCodeValue'),
@@ -65,6 +68,7 @@ function loadGame(levelKey, seed) {
   ui.levelSelect.value = levelKey;
   ui.gameCodeValue.textContent = state.game.shortCode;
   ui.missValue.textContent = '0';
+  updateHintButton();
   ui.solutionButton.textContent = 'Näita lahendust';
   winDialog.close();
   viewport.reset();
@@ -83,7 +87,10 @@ function handleSceneClick(x, y, { isTouch }) {
   if (outcome.kind === 'found') {
     overlay.markFound(outcome.target);
     targetCards.markFound(outcome.target.targetKey);
-    if (state.game.isFinished) handleFinished();
+    if (state.game.isFinished) {
+      updateHintButton();
+      handleFinished();
+    }
   }
 }
 
@@ -104,6 +111,17 @@ function savePlayerResult(game) {
 function showHint() {
   const hint = state.game?.requestHint();
   if (hint) viewport.centerOn(hint.x, hint.y);
+  updateHintButton();
+}
+
+function updateHintButton() {
+  const { game } = state;
+  const left = game ? game.hintsLeft : MAX_HINTS;
+  ui.hintButton.textContent = `Vihje (${left})`;
+  ui.hintButton.disabled = !game || left === 0 || game.isFinished;
+  ui.hintButton.title = left === 0
+    ? 'Vihjed on otsas'
+    : `Näitab ala, kus üks otsitav peidus on (+${PENALTY_SECONDS.hint} s). Alles ${left} / ${MAX_HINTS}.`;
 }
 
 // ---------- Player flow ----------
@@ -139,6 +157,7 @@ function showPreviousResultIfAny() {
   if (!previous?.resultCode) return;
 
   game.restoreFinished(previous);
+  updateHintButton();
   targetCards.markAllFound();
   overlay.markAllFound(game.targets);
   const parsed = readResultCode(previous.resultCode);

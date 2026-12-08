@@ -60,6 +60,8 @@ button, select, input {
 
 button { cursor: pointer; touch-action: manipulation; }
 button:hover { border-color: var(--gold); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+button:disabled:hover { border-color: var(--panel-border); }
 
 .btn-primary { background: var(--red); border-color: var(--red); color: #fff; }
 .btn-primary:hover { border-color: #fff; }

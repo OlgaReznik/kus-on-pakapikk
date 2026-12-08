@@ -1,6 +1,6 @@
 // Game rules and state, without any DOM code.
 
-import { PENALTY_SECONDS, TARGET } from '../config.js';
+import { MAX_HINTS, PENALTY_SECONDS, TARGET } from '../config.js';
 import { generateScene } from '../scene/sceneGenerator.js';
 import { containsPoint, hitboxCenter } from '../scene/hitbox.js';
 import { toShortCode } from './gameCode.js';
@@ -34,6 +34,8 @@ export class Game {
 
   isFound(target) { return this.foundKeys.has(target.targetKey); }
 
+  get hintsLeft() { return Math.max(0, MAX_HINTS - this.hints); }
+
   /**
    * Handles a click at scene coordinates.
    * @param {{padding?: number, now?: number}} options padding = extra clickable margin around targets
@@ -56,9 +58,9 @@ export class Game {
     return { kind: 'miss' };
   }
 
-  /** Shows a circle around an area that contains an unfound target. Returns null if nothing is left. */
+  /** Shows a circle around an area that contains an unfound target. Returns null if nothing is left or hints are used up. */
   requestHint(random = Math.random) {
-    if (this.isFinished) return null;
+    if (this.isFinished || this.hintsLeft === 0) return null;
     const unfound = this.targets.filter((target) => !this.isFound(target));
     const target = unfound.find((candidate) => !this.activeHints.some((hint) => hint.target === candidate)) ?? unfound[0];
     if (!target) return null;

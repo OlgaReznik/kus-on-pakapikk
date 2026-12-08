@@ -28,6 +28,9 @@ export const SCENE = {
 
 export const PENALTY_SECONDS = { miss: 3, hint: 15 };
 
+/** How many hints a player may use per game. */
+export const MAX_HINTS = 3;
+
 export const ZOOM = { min: 1, max: 4, buttonStep: 1.4, wheelStep: 1.15 };
 
 export const TARGET = {
