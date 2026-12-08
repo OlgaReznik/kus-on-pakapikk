@@ -5,9 +5,9 @@
  * for Excel (backend/ExcelScript.ts, see backend/EXCEL-SEADISTUS.md). Leave empty to use manual result codes only.
  */
 export const LEADERBOARD_URL =
-  'https://script.google.com/macros/s/AKfycbxTPgS8nIBSUWHQ1xYa4w5ad_dCJU2t35VjmxGfugFzWas1xaIvBWfMjn52pqjqBKAwbA/exec';
+  'https://default7c359f6b9f2f4042bf2db08ce16c5c.c1.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/28/workflows/9b885e3f189748aabdd8addf57710ba5/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=HgG0OHpqsURaMk2tXtZnCSmHmraRO2pxwzeGQy949LA';
 
-export const LEADERBOARD_REFRESH_MS = 10_000;
+export const LEADERBOARD_REFRESH_MS = 30_000;
 
 export const SECURITY = {
   /** cyrb53 hash (seed 7, base 36) of the admin password "QAClub2026". */
